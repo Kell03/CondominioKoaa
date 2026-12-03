@@ -24,6 +24,7 @@
 @inject ConfiguracionCondominioRepository ConfiguracionCondominioRepository
 @inject PdfGenerator PdfService
 @inject HouseRepository HouseRepository
+@inject UserRepository UserRepository
 @inject IJSRuntime JSRuntime
 @rendermode InteractiveServer
 
@@ -883,9 +884,12 @@
 
             var factura = await FacturaMesRepository.GetMesByIdAsync(facturaCasa.FacturaMesId);
             var casas = await HouseRepository.GetAllAsync();
+            var Propietario = await UserRepository.GetUserByHouseIdAsync(facturaCasa.HouseId);
             var totalcasas = casas.Count(); // Contamos el total de casas
+
+            var numeroCasa = casas.FirstOrDefault(x => x.Id == facturaCasa.HouseId);
             // 1. Generas el PDF pasándole la factura
-            byte[] pdfBytes = PdfService.GenerarAviso(factura, totalcasas, pagado:true);
+            byte[] pdfBytes = PdfService.GenerarAviso(factura, totalcasas, pagado:true, numeroCasa?.Number, Propietario?.Name);
 
             // 2. Convertimos los bytes a un string Base64
             string base64String = Convert.ToBase64String(pdfBytes);

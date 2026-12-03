@@ -97,6 +97,20 @@ namespace Condominio.Infrastructure.Repositories
                 .FirstOrDefaultAsync();
         }
 
+
+        public async Task<Users> GetUserByHouseIdAsync(int id)
+        {
+            await using var db = await _factory.CreateDbContextAsync();
+
+            return await db.Set<Users>()
+                .Where(x => x.HouseId == id)
+                .Include(u => u.House)
+                .AsNoTracking()
+                .OrderByDescending(x => x.CreatedAt)
+                .FirstOrDefaultAsync();
+        }
+
+
         public override async Task AddAsync(Users entity)
         {
             if (entity == null)

@@ -21,7 +21,7 @@ namespace Condominio.Infrastructure.Services
             _environment = environment;
         }
 
-        public byte[] GenerarAviso(FacturaMes? factura, int totalCasas, bool pagado = false)
+        public byte[] GenerarAviso(FacturaMes? factura, int totalCasas, bool pagado = false, string? numeroCasa = null, string? nombrePropietario = null)
         {
 
 
@@ -64,7 +64,25 @@ namespace Condominio.Infrastructure.Services
                                 var tipoFactura = pagado ? "RECIBO DE COBRO" : "AVISO DE COBRO";
                                 col.Item().Text(tipoFactura).FontSize(13).Bold().FontColor(verdeOscuro);
                                 col.Item().LineHorizontal(1).LineColor(verdeOscuro);
+
+                                // Nombre del propietario (solo si no es null/whitespace)
+                                if (!string.IsNullOrWhiteSpace(nombrePropietario))
+                                {
+                                    col.Item().PaddingTop(4).AlignCenter()
+                                       .Text(nombrePropietario)
+                                       .FontSize(10).Bold().FontColor(verdeOscuro);
+                                }
+
+                                // Número de casa (solo si tiene valor)
+                                if (!string.IsNullOrWhiteSpace(numeroCasa))
+                                {
+                                    col.Item().PaddingTop(2).AlignCenter()
+                                       .Text($"Casa N° {numeroCasa}")
+                                       .FontSize(10).Bold().FontColor(verdeOscuro);
+                                }
                             });
+
+
                         });
                         header.Item().PaddingTop(10).LineHorizontal(2).LineColor(verdeOscuro);
                     });
