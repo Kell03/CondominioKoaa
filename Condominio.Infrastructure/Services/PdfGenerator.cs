@@ -57,28 +57,37 @@ namespace Condominio.Infrastructure.Services
                                 col.Item().Text("URBANIZACION LA ENSENADA").FontSize(22).Bold().FontColor(verdeOscuro);
                                 col.Item().Text("Asociación Civil Asoensenada San Joaquin, Edo. Carabobo").FontSize(9).FontColor(Colors.Grey.Darken2);
                                 col.Item().Text("R.I.F.: J-29747927-9").FontSize(9).Bold();
+
+                                // Mes y año debajo del RIF, con un espacio
+                                col.Item().PaddingTop(8)
+                                   .Text(factura.NombreMesCompleto)
+                                   .FontSize(11).Bold().FontColor(verdeOscuro);
                             });
 
-                            row.ConstantItem(130).Border(1).BorderColor(verdeOscuro).Padding(10).AlignCenter().AlignMiddle().Column(col =>
+                            row.ConstantItem(130).Column(rightCol =>
                             {
-                                var tipoFactura = pagado ? "RECIBO DE COBRO" : "AVISO DE COBRO";
-                                col.Item().Text(tipoFactura).FontSize(13).Bold().FontColor(verdeOscuro);
-                                col.Item().LineHorizontal(1).LineColor(verdeOscuro);
+                                // El recuadro verde (solo con el título)
+                                rightCol.Item().Border(1).BorderColor(verdeOscuro).Padding(10).AlignCenter().AlignMiddle().Column(col =>
+                                {
+                                    var tipoFactura = pagado ? "RECIBO DE COBRO" : "AVISO DE COBRO";
+                                    col.Item().Text(tipoFactura).FontSize(13).Bold().FontColor(verdeOscuro);
+                                    col.Item().LineHorizontal(1).LineColor(verdeOscuro);
+                                });
 
-                                // Nombre del propietario (solo si no es null/whitespace)
+                                // Nombre del propietario (solo si no es null/whitespace) - FUERA DEL CUADRO
                                 if (!string.IsNullOrWhiteSpace(nombrePropietario))
                                 {
-                                    col.Item().PaddingTop(4).AlignCenter()
-                                       .Text(nombrePropietario)
-                                       .FontSize(10).Bold().FontColor(verdeOscuro);
+                                    rightCol.Item().PaddingTop(6).AlignCenter()
+                                            .Text(nombrePropietario)
+                                            .FontSize(10).Bold().FontColor(verdeOscuro);
                                 }
 
-                                // Número de casa (solo si tiene valor)
+                                // Número de casa (solo si tiene valor) - FUERA DEL CUADRO
                                 if (!string.IsNullOrWhiteSpace(numeroCasa))
                                 {
-                                    col.Item().PaddingTop(2).AlignCenter()
-                                       .Text($"Casa N° {numeroCasa}")
-                                       .FontSize(10).Bold().FontColor(verdeOscuro);
+                                    rightCol.Item().PaddingTop(2).AlignCenter()
+                                            .Text($"Casa N° {numeroCasa}")
+                                            .FontSize(10).Bold().FontColor(verdeOscuro);
                                 }
                             });
 

@@ -726,6 +726,15 @@ namespace Condominio.Infrastructure.Repositories
                 .GroupBy(u => u.HouseId!.Value)
                 .ToDictionaryAsync(g => g.Key, g => g.First().Email);
 
+
+            var propietario = await db.Users
+            .AsNoTracking()
+            .Where(u => u.HouseId != null && u.HouseId == facturaMesCasa.HouseId)
+            .Include(x => x.House)
+            .FirstOrDefaultAsync();
+
+
+
             // Casas sin correo válido: las marcamos de una vez para no trabar pendientes
             var casasSinCorreo = casasPendientes
                 .Where(c => !usuariosPorCasa.TryGetValue(c.HouseId, out var email) || string.IsNullOrWhiteSpace(email))
@@ -746,7 +755,7 @@ namespace Condominio.Infrastructure.Repositories
 
             decimal montoParaPdf = casasConCorreo.First().MontoTotal;
             var totalCasas = await db.Houses.CountAsync();
-            byte[] pdfBytes = _pdfGenerator.GenerarAviso(factura, totalCasas, pagado:true);
+            byte[] pdfBytes = _pdfGenerator.GenerarAviso(factura, totalCasas, pagado:true, numeroCasa:propietario.House.Number, nombrePropietario:propietario.Name);
 
             string nombreArchivo = $"Recibo_{factura.NombreMes}_{factura.Year}.pdf";
             string asunto = $"Recibo de Cobro - {factura.NombreMesCompleto}";
